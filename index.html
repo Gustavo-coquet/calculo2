@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cálculo II interativo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
+</head>
+<body>
+  <div id="root"><p style="font-family:sans-serif;padding:2rem">Carregando a aula… na primeira vez pode demorar um pouco.</p></div>
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+    mount({
+      entrypoint: "calculo2.py",
+      requirements: ["plotly", "sympy", "numpy"],
+      files: { "calculo2.py": { url: "./calculo2.py" } }
+    }, document.getElementById("root"));
+  </script>
+</body>
+</html>
