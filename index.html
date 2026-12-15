@@ -162,7 +162,9 @@ button:hover{border-color:var(--ciano)}
       <div class="comp"><button data-liga="0">x(t)</button><input id="cx" value="cos(t)" aria-label="x(t)"></div>
       <div class="comp"><button data-liga="1">y(t)</button><input id="cy" value="sin(t)" aria-label="y(t)"></div>
       <div class="comp"><button data-liga="2">z(t)</button><input id="cz" value="t/4" aria-label="z(t)"></div>
-      <div class="caixa"><b class="t">Agora na tela</b><p id="cformula" style="font-family:Consolas,monospace"></p></div>
+      <div class="linha" style="align-items:center;flex-wrap:nowrap"><label for="ca" style="white-space:nowrap">t de</label><input id="ca" value="0"><label for="cb">até</label><input id="cb" value="4pi">
+        <button data-peca="cos(t)|sin(t)|t/4|0|4pi">Hélice</button><button data-peca="t|t^2|t^3|-1.8|1.8">Cúbica</button></div>
+      <div class="caixa"><b class="t">Agora na tela</b><p id="cformula"></p></div>
       <div class="linha"><button data-vista="cima">Ver de cima</button><button data-vista="3d">Vista 3D</button><button id="crep">↻ Recomeçar</button></div>
       <p class="suave" id="caviso"></p>
     </div>
@@ -593,7 +595,7 @@ lab(t){
 /* ---------- leitor de fórmulas (sem eval) ---------- */
 function compilar(txt){
   const funcoes={sin:Math.sin,sen:Math.sin,cos:Math.cos,tan:Math.tan,exp:Math.exp,ln:Math.log,log:Math.log,sqrt:Math.sqrt,abs:Math.abs};
-  const toks=txt.toLowerCase().replace(/\*\*/g,"^").replace(/,/g,".").match(/\d+(\.\d+)?|sqrt|sin|sen|cos|tan|exp|log|ln|abs|pi|[te+\-*/^()]|\S/g)||[];
+  const toks=semSobre(txt).toLowerCase().replace(/\*\*/g,"^").replace(/,/g,".").match(/\d+(\.\d+)?|sqrt|sin|sen|cos|tan|exp|log|ln|abs|pi|[te+\-*/^()]|\S/g)||[];
   let i=0;
   const ver=()=>toks[i], pegar=()=>toks[i++];
   const exigir=c=>{if(pegar()!==c)throw new Error("falta "+c);};
@@ -617,10 +619,47 @@ function compilar(txt){
     throw new Error("não conheço '"+k+"'");}
   const r=soma();if(i<toks.length)throw new Error("sobrou '"+ver()+"'");return r;
 }
+/* expoentes bonitos: t^2 vira t² no campo, e a fórmula é desenhada como no quadro */
+const SOBRE="⁰¹²³⁴⁵⁶⁷⁸⁹";
+const semSobre=s=>s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>"^"+[...m].map(c=>SOBRE.indexOf(c)).join(""));
+function embelezar(campo){
+  const arruma=s=>s.replace(/\^(\d+)|(?<=[⁰¹²³⁴⁵⁶⁷⁸⁹])(\d+)/g,m=>[...m.replace("^","")].map(d=>SOBRE[d]).join(""));
+  const novo=arruma(campo.value);if(novo===campo.value)return;
+  const pos=arruma(campo.value.slice(0,campo.selectionStart)).length, focado=document.activeElement===campo;
+  campo.value=novo;if(focado)campo.setSelectionRange(pos,pos);
+}
+function paraTex(txt){
+  const toks=semSobre(txt).toLowerCase().replace(/\*\*/g,"^").replace(/,/g,".").match(/\d+(\.\d+)?|sqrt|sin|sen|cos|tan|exp|log|ln|abs|pi|[te+\-*/^()]|\S/g)||[];
+  let i=0;const ver=()=>toks[i], pegar=()=>toks[i++];
+  const par=a=>a.p?a.s:"\\left("+a.s+"\\right)", tira=a=>a.p?a.dentro:a.s;
+  function soma(){let a=termo();while(ver()==="+"||ver()==="-"){const op=pegar(),b=termo();a={s:a.s+op+b.s};}return a;}
+  function termo(){let a=sinal();
+    for(;;){const k=ver();
+      if(k==="*"){pegar();const b=sinal();a={s:a.s+(/^\d/.test(b.s)?"\\cdot ":"\\,")+b.s};}
+      else if(k==="/"){pegar();const b=sinal();a={s:"\\frac{"+tira(a)+"}{"+tira(b)+"}"};}
+      else if(k!==undefined&&/^(\d|[a-z]|\()/.test(k)){const b=potencia();a={s:a.s+"\\,"+b.s};}
+      else return a;}}
+  function sinal(){if(ver()==="-"){pegar();return {s:"-"+sinal().s};}if(ver()==="+"){pegar();return sinal();}return potencia();}
+  function potencia(){const a=base();if(ver()==="^"){pegar();const b=sinal();return {s:"{"+a.s+"}^{"+tira(b)+"}"};}return a;}
+  function base(){const k=pegar();
+    if(k===undefined)return {s:""};
+    if(/^\d/.test(k))return {s:k.replace(".","{,}")};
+    if(k==="pi")return {s:"\\pi "};
+    if(k==="("){const a=soma();pegar();return {s:"\\left("+a.s+"\\right)",p:true,dentro:a.s};}
+    if(k.length>1){const a=ver()==="("?base():{s:""};
+      if(k==="sqrt")return {s:"\\sqrt{"+tira(a)+"}"};
+      if(k==="abs")return {s:"\\left|"+tira(a)+"\\right|"};
+      const nome=k==="sen"?"sin":k;
+      return {s:"\\"+nome+" "+(a.p&&a.dentro==="t"?"t":par(a))};}
+    return {s:k};}
+  return soma().s;
+}
+
 let dadosLab=null;
 const campos=["lx","ly","lz","la","lb"].map(id=>document.getElementById(id));
 function atualizarLab(){
   const aviso=document.getElementById("aviso");
+  campos.forEach(embelezar);
   try{
     const f=campos.slice(0,3).map(c=>compilar(c.value));
     const [a,b]=campos.slice(3).map(c=>compilar(c.value)(0));
@@ -639,23 +678,28 @@ atualizarLab();
 
 /* ---------- peça por peça ---------- */
 const ligado=[true,false,false], pecaCampos=["cx","cy","cz"].map(id=>document.getElementById(id));
-const TF=4*Math.PI, DUR=8;
+const DUR=8, camposT=["ca","cb"].map(id=>document.getElementById(id));
 let pecas=null, pecaDesde=0;
 function lerPecas(){
   const aviso=document.getElementById("caviso");
+  [...pecaCampos,...camposT].forEach(embelezar);
   try{
     const f=pecaCampos.map(c=>compilar(c.value));
-    const pts=amostra(0,TF,400,s=>f.map(h=>h(s))).filter(q=>q.every(v=>isFinite(v)&&Math.abs(v)<1e4));
+    const [a,b]=camposT.map(c=>compilar(c.value)(0));
+    if(!(isFinite(a)&&isFinite(b)&&b>a))throw new Error("o t final deve ser maior que o inicial");
+    const pts=amostra(a,b,400,s=>f.map(h=>h(s))).filter(q=>q.every(v=>isFinite(v)&&Math.abs(v)<1e4));
     const eixo=k=>[0,...pts.map(q=>q[k])];
     const mi=[0,1,2].map(k=>Math.min(...eixo(k))), ma=[0,1,2].map(k=>Math.max(...eixo(k)));
-    pecas={f,mi,ma,centro:mi.map((v,k)=>(v+ma[k])/2),raio:Math.max(1.3,...ma.map((v,k)=>(v-mi[k])/2))};
-    aviso.textContent="Teclas 1, 2 e 3 ligam e desligam. Componente desligada vale 0.";aviso.style.color=COR.suave;
+    const meio=ma.map((v,k)=>(v-mi[k])/2), base=Math.max(1.3,Math.min(...meio.filter(v=>v>0)));
+    const esc=meio.map(v=>v>3*base?3*base/v:1);
+    pecas={f,a,b,mi,ma,esc,centro:mi.map((v,k)=>(v+ma[k])/2*esc[k]),raio:Math.max(1.3,...meio.map((v,k)=>v*esc[k]))};
+    aviso.textContent="Teclas 1, 2 e 3 ligam e desligam. Componente desligada vale 0."+(esc.some(v=>v<1)?" Atenção: eixos em escalas diferentes.":"");aviso.style.color=COR.suave;
   }catch(e){aviso.textContent="Confira: "+e.message;aviso.style.color=COR.rosa;}
   pintarPecas();
 }
 function pintarPecas(){
   document.querySelectorAll("[data-liga]").forEach(b=>b.classList.toggle("ligado",ligado[+b.dataset.liga]));
-  document.getElementById("cformula").textContent="r(t) = ("+pecaCampos.map((c,i)=>ligado[i]?c.value:"0").join(", ")+")";
+  katex.render("\\vec r(t)=\\left("+pecaCampos.map((c,i)=>ligado[i]?paraTex(c.value):"0").join(",\\; ")+"\\right)",document.getElementById("cformula"),{throwOnError:false});
   pecaDesde=relogio;
 }
 function alternar(i){ligado[i]=!ligado[i];pintarPecas();}
@@ -667,14 +711,17 @@ pecaCampos.forEach(c=>c.addEventListener("input",lerPecas));
 document.addEventListener("keydown",e=>{
   if(e.target.tagName!=="INPUT"&&slides[atual].dataset.nome==="Peça por peça"&&["1","2","3"].includes(e.key))alternar(e.key-1);
 });
-const instante=()=>TF*vai((relogio-pecaDesde)/1000,DUR);
+const instante=()=>pecas.a+(pecas.b-pecas.a)*vai((relogio-pecaDesde)/1000,DUR);
+camposT.forEach(c=>c.addEventListener("input",lerPecas));
+document.querySelectorAll("[data-peca]").forEach(b=>b.onclick=()=>{
+  b.dataset.peca.split("|").forEach((v,i)=>[...pecaCampos,...camposT][i].value=v);lerPecas();});
 const valor=(i,s)=>ligado[i]?pecas.f[i](s):0;
 const CORES=[COR.ciano,COR.ambar,COR.rosa];
 cenas.pecas=()=>{
   if(!pecas)return;
-  const P=camera(pecas.raio,pecas.centro,0,[0,0,W,H-44]), r=s=>[0,1,2].map(i=>valor(i,s)), s=instante(), q=r(s);
-  linha(amostra(0,TF,500,v=>P(...r(v))),COR.verde+"35",2);
-  linha(amostra(0,s,500,v=>P(...r(v))),COR.verde,4);
+  const C=camera(pecas.raio,pecas.centro,0,[0,0,W,H-44]), P=(x,y,z)=>C(x*pecas.esc[0],y*pecas.esc[1],z*pecas.esc[2]), r=s=>[0,1,2].map(i=>valor(i,s)), s=instante(), q=r(s);
+  linha(amostra(pecas.a,pecas.b,500,v=>P(...r(v))),COR.verde+"35",2);
+  linha(amostra(pecas.a,s,500,v=>P(...r(v))),COR.verde,4);
   if(!q.every(isFinite))return;
   linha([P(0,0,0),P(q[0],0,0),P(q[0],q[1],0),P(...q)],COR.suave,1.5,[5,4]);
   seta(P(0,0,0),P(...q),COR.verde,3);ponto(P(...q),COR.texto,8);
@@ -685,9 +732,9 @@ cenas.graficos=()=>{
   const s=instante(), larg=W/3;
   ["x(t)","y(t)","z(t)"].forEach((n,i)=>{
     const mi=Math.min(-1,pecas.mi[i]), ma=Math.max(1,pecas.ma[i]);
-    const M=(a,v)=>[larg*i+14+a/TF*(larg-28), H-14-(v-mi)/(ma-mi)*(H-44)];
+    const M=(t,v)=>[larg*i+14+(t-pecas.a)/(pecas.b-pecas.a)*(larg-28), H-14-(v-mi)/(ma-mi)*(H-44)];
     const cor=ligado[i]?CORES[i]:COR.grade;
-    linha([M(0,0),M(TF,0)],COR.grade,1);linha(amostra(0,TF,200,a=>M(a,valor(i,a))),cor,3);
+    linha([M(pecas.a,0),M(pecas.b,0)],COR.grade,1);linha(amostra(pecas.a,pecas.b,200,t=>M(t,valor(i,t))),cor,3);
     const v=valor(i,s);if(isFinite(v))ponto(M(s,v),cor,5);
     texto(n+(ligado[i]?"":" = 0"),larg*i+larg/2,12,ligado[i]?CORES[i]:COR.suave,17);
   });
