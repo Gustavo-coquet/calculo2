@@ -196,11 +196,11 @@ button:hover{border-color:var(--ciano)}
     <div class="col">
       <p>$\vec r(t)=(t,\;t^2,\;t^3)$</p>
       <ul><li>$x=t$ (linear);</li><li>$y=t^2$ (parábola);</li><li>$z=t^3$ (cúbica).</li></ul>
-      <div class="caixa"><b class="t">Domínio</b><p>São polinômios: todas existem para todo $t\in\mathbb{R}$.</p></div>
-      <p class="frag"><b style="color:var(--ambar)">Sombra no chão:</b> $y=x^2$, uma parábola.</p>
-      <p class="frag"><b style="color:var(--rosa)">Sombra na parede:</b> $z=x^3$, uma cúbica.</p>
-      <p class="frag"><b style="color:var(--verde)">Sombra lateral:</b> $z^2=y^3$, uma cúspide.</p>
-      <p class="frag"><b style="color:#b693ff">Sombra no eixo x:</b> $x=t$, uma reta no eixo.</p>
+      <div class="caixa"><b class="t">Domínio</b><p>Polinômios: domínio $\mathbb{R}$.</p></div>
+      <p class="suave">Cada sombra é a curva sem uma ou duas componentes:</p>
+      <p class="frag"><b style="color:var(--ambar)">Sem $z$,</b> no chão: $y=x^2$, parábola.</p>
+      <p class="frag"><b style="color:var(--rosa)">Sem $y$,</b> na parede: $z=x^3$, cúbica.</p>
+      <p class="frag"><b style="color:#b693ff">Sem $y$ e $z$,</b> no eixo $x$: uma reta.</p>
     </div>
     <div class="col"><canvas data-cena="cubica"></canvas></div>
   </div>
@@ -594,13 +594,11 @@ cubica(t,p){
   const P=camera(2.6,[0,0,0]), f=s=>[s,s*s,s*s*s/3], a=-1.8,b=1.8;
   if(p>=1)linha(amostra(a,b,200,s=>P(s,s*s,-2.2)),COR.ambar,3,[7,5]);
   if(p>=2)linha(amostra(a,b,200,s=>P(s,-1,s*s*s/3)),COR.rosa,3,[7,5]);
-  if(p>=3)linha(amostra(a,b,200,s=>P(-2.2,s*s,s*s*s/3)),COR.verde,3,[7,5]);
-  if(p>=4)linha([P(a,0,0),P(b,0,0)],'#b693ff',5);
+  if(p>=3)linha([P(a,0,0),P(b,0,0)],'#b693ff',5);
   const s=trajeto(P,f,a,b,vai(t,7));
   if(p>=1){linha([P(...f(s)),P(s,s*s,-2.2)],COR.ambar+"80",1);ponto(P(s,s*s,-2.2),COR.ambar,5);}
   if(p>=2){linha([P(...f(s)),P(s,-1,s*s*s/3)],COR.rosa+"80",1);ponto(P(s,-1,s*s*s/3),COR.rosa,5);}
-  if(p>=4){linha([P(...f(s)),P(s,0,0)],'#b693ff80',1);ponto(P(s,0,0),'#b693ff',6);}
-  if(p>=3){linha([P(...f(s)),P(-2.2,s*s,s*s*s/3)],COR.verde+'80',1);ponto(P(-2.2,s*s,s*s*s/3),COR.verde,5);}
+  if(p>=3){linha([P(...f(s)),P(s,0,0)],'#b693ff80',1);ponto(P(s,0,0),'#b693ff',6);}
   ponto(P(...f(s)),COR.ciano);
   texto("eixo z em escala reduzida",W-8,H-12,COR.suave,15,"right");
 },
