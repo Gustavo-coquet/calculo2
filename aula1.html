@@ -206,10 +206,10 @@ button:hover{border-color:var(--ciano)}
       <p class="frag"><b style="color:var(--ciano)">$x(t)=t$:</b> uma reta (a bissetriz).</p>
       <p class="frag"><b style="color:var(--ambar)">$y(t)=t^2$:</b> uma parábola.</p>
       <p class="frag"><b style="color:var(--rosa)">$z(t)=t^3$:</b> uma cúbica.</p>
-      <p class="suave" style="margin-top:6px">Sombras da curva sem uma componente:</p>
+      <p class="suave" style="margin-top:6px">Sombras e gráfico, cada um no seu plano:</p>
       <p class="frag"><b style="color:var(--ambar)">Sem $z$,</b> no plano $xy$: $y=x^2$, parábola.</p>
       <p class="frag"><b style="color:var(--rosa)">Sem $y$,</b> no plano $xz$: $z=x^3$, cúbica.</p>
-      <p class="frag"><b style="color:#b693ff">Sem $x$,</b> no plano $yz$: $z^2=y^3$, cúspide.</p>
+      <p class="frag"><b style="color:#b693ff">$x$ contra $t$,</b> plano $(t,x)$: $x=t$, reta.</p>
     </div>
     <div class="col" style="gap:6px"><canvas data-cena="cubica" style="flex:3"></canvas><canvas data-cena="cubicaGraficos" style="flex:1.1"></canvas></div>
   </div>
@@ -618,15 +618,19 @@ cubica(t,p){
   const face=(pts,cor)=>{g.beginPath();pts.forEach((q,i)=>{const r=P(...q);i?g.lineTo(r[0],r[1]):g.moveTo(r[0],r[1]);});g.closePath();g.fillStyle=cor;g.fill();};
   if(p>=4)face([[a,0,0],[b,0,0],[b,3.3,0],[a,3.3,0]],"rgba(255,194,71,0.10)");
   if(p>=5)face([[a,0,-2],[b,0,-2],[b,0,2],[a,0,2]],"rgba(255,107,154,0.10)");
-  if(p>=6)face([[0,0,-2],[0,3.3,-2],[0,3.3,2],[0,0,2]],"rgba(182,147,255,0.10)");
+  if(p>=6)face([[0,-2,-2],[0,2,-2],[0,2,2],[0,-2,2]],"rgba(182,147,255,0.12)");
   if(p>=4)linha(amostra(a,b,200,s=>P(s,s*s,0)),COR.ambar,3,[7,5]);
   if(p>=5)linha(amostra(a,b,200,s=>P(s,0,s*s*s/3)),COR.rosa,3,[7,5]);
-  if(p>=6)linha(amostra(a,b,200,s=>P(0,s*s,s*s*s/3)),ROXO,3,[7,5]);
+  if(p>=6){linha([P(0,-2,0),P(0,2,0)],ROXO+"70",1);linha([P(0,0,-2),P(0,0,2)],ROXO+"70",1);
+    linha([P(0,-1.8,-1.8),P(0,1.8,1.8)],ROXO,3,[7,5]);
+    let q1=P(0,2.2,0);texto("t",q1[0],q1[1],ROXO,17);q1=P(0,.35,2.15);texto("x",q1[0],q1[1],ROXO,17);
+    q1=P(0,-2,2);texto("plano (t, x)",q1[0],q1[1]-6,ROXO,15);}
   const s=trajeto(P,f,a,b,vai(t,7),COR.verde), q=f(s);
   [[0,[q[0],0,0],COR.ciano],[1,[0,q[1],0],COR.ambar],[2,[0,0,q[2]],COR.rosa]].forEach(([k,pe,cor])=>{
     if(p<=k)return; linha([P(...q),P(...pe)],cor+"90",1.5,[5,4]);ponto(P(...pe),cor,6);});
-  [[4,[q[0],q[1],0],COR.ambar],[5,[q[0],0,q[2]],COR.rosa],[6,[0,q[1],q[2]],ROXO]].forEach(([k,pe,cor])=>{
+  [[4,[q[0],q[1],0],COR.ambar],[5,[q[0],0,q[2]],COR.rosa]].forEach(([k,pe,cor])=>{
     if(p<k)return; linha([P(...q),P(...pe)],cor+"80",1);ponto(P(...pe),cor,5);});
+  if(p>=6)ponto(P(0,s,s),ROXO,6);
   ponto(P(...q),COR.texto,7);
   ponto(P(0,0,0),COR.texto,3);
   texto("eixo z em escala reduzida",W-8,H-12,COR.suave,15,"right");
