@@ -42,6 +42,9 @@ label{font-size:17px;color:var(--suave)}
 .linha{display:flex;gap:10px;flex-wrap:wrap}
 button{background:var(--caixa);color:var(--texto);border:1px solid var(--borda);border-radius:8px;padding:8px 14px;font-size:17px;cursor:pointer}
 button:hover{border-color:var(--ciano)}
+.comp{display:flex;gap:10px}.comp button{width:84px;flex:none;font-size:20px;opacity:.45}
+.comp button.ligado{opacity:1;background:var(--ciano);color:#06101c;font-weight:700}
+.comp:nth-child(2) button.ligado{background:var(--ambar)}.comp:nth-child(3) button.ligado{background:var(--rosa)}
 #barra{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--ciano),var(--rosa));transition:width .3s}
 #rodape{position:absolute;right:24px;bottom:16px;display:flex;gap:8px;align-items:center;color:var(--suave);font-size:16px}
 #rodape button{padding:3px 12px}
@@ -149,6 +152,21 @@ button:hover{border-color:var(--ciano)}
       <div class="caixa verde frag"><b class="t">Por que sobe em volta do eixo z?</b><p>Como $x^2+y^2=1$, a curva está sobre um cilindro de raio 1.</p></div>
     </div>
     <div class="col"><canvas data-cena="helice"></canvas><p class="suave">Arraste para girar. A altura está desenhada em escala reduzida.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-nome="Peça por peça">
+  <div class="secao">5 · Exemplos</div><h2>Peça por peça: o que cada componente faz?</h2>
+  <div class="duas" style="grid-template-columns:430px 1fr">
+    <div class="col" style="gap:10px">
+      <div class="comp"><button data-liga="0">x(t)</button><input id="cx" value="cos(t)" aria-label="x(t)"></div>
+      <div class="comp"><button data-liga="1">y(t)</button><input id="cy" value="sin(t)" aria-label="y(t)"></div>
+      <div class="comp"><button data-liga="2">z(t)</button><input id="cz" value="t/4" aria-label="z(t)"></div>
+      <div class="caixa"><b class="t">Agora na tela</b><p id="cformula" style="font-family:Consolas,monospace"></p></div>
+      <div class="linha"><button data-vista="cima">Ver de cima</button><button data-vista="3d">Vista 3D</button><button id="crep">↻ Recomeçar</button></div>
+      <p class="suave" id="caviso"></p>
+    </div>
+    <div class="col" style="gap:6px"><canvas data-cena="pecas" style="flex:2"></canvas><canvas data-cena="graficos"></canvas></div>
   </div>
 </section>
 
@@ -597,6 +615,63 @@ function atualizarLab(){
 campos.forEach(c=>c.addEventListener("input",atualizarLab));
 document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{b.dataset.ex.split("|").forEach((v,i)=>campos[i].value=v);atualizarLab();});
 atualizarLab();
+
+/* ---------- peça por peça ---------- */
+const ligado=[true,false,false], pecaCampos=["cx","cy","cz"].map(id=>document.getElementById(id));
+const TF=4*Math.PI, DUR=8;
+let pecas=null, pecaDesde=0;
+function lerPecas(){
+  const aviso=document.getElementById("caviso");
+  try{
+    const f=pecaCampos.map(c=>compilar(c.value));
+    const pts=amostra(0,TF,400,s=>f.map(h=>h(s))).filter(q=>q.every(v=>isFinite(v)&&Math.abs(v)<1e4));
+    const eixo=k=>[0,...pts.map(q=>q[k])];
+    const mi=[0,1,2].map(k=>Math.min(...eixo(k))), ma=[0,1,2].map(k=>Math.max(...eixo(k)));
+    pecas={f,mi,ma,centro:mi.map((v,k)=>(v+ma[k])/2),raio:Math.max(1.3,...ma.map((v,k)=>(v-mi[k])/2))};
+    aviso.textContent="Teclas 1, 2 e 3 ligam e desligam. Componente desligada vale 0.";aviso.style.color=COR.suave;
+  }catch(e){aviso.textContent="Confira: "+e.message;aviso.style.color=COR.rosa;}
+  pintarPecas();
+}
+function pintarPecas(){
+  document.querySelectorAll("[data-liga]").forEach(b=>b.classList.toggle("ligado",ligado[+b.dataset.liga]));
+  document.getElementById("cformula").textContent="r(t) = ("+pecaCampos.map((c,i)=>ligado[i]?c.value:"0").join(", ")+")";
+  pecaDesde=performance.now();
+}
+function alternar(i){ligado[i]=!ligado[i];pintarPecas();}
+document.querySelectorAll("[data-liga]").forEach(b=>b.onclick=()=>alternar(+b.dataset.liga));
+document.querySelectorAll("[data-vista]").forEach(b=>b.onclick=()=>{
+  [azim,elev]=b.dataset.vista==="cima"?[-Math.PI/2,Math.PI/2]:[0.65,0.38];});
+document.getElementById("crep").onclick=()=>pecaDesde=performance.now();
+pecaCampos.forEach(c=>c.addEventListener("input",lerPecas));
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName!=="INPUT"&&slides[atual].dataset.nome==="Peça por peça"&&["1","2","3"].includes(e.key))alternar(e.key-1);
+});
+const instante=()=>TF*vai((performance.now()-pecaDesde)/1000,DUR);
+const valor=(i,s)=>ligado[i]?pecas.f[i](s):0;
+const CORES=[COR.ciano,COR.ambar,COR.rosa];
+cenas.pecas=()=>{
+  if(!pecas)return;
+  const P=camera(pecas.raio,pecas.centro,0,[0,0,W,H-44]), r=s=>[0,1,2].map(i=>valor(i,s)), s=instante(), q=r(s);
+  linha(amostra(0,TF,500,v=>P(...r(v))),COR.verde+"35",2);
+  linha(amostra(0,s,500,v=>P(...r(v))),COR.verde,4);
+  if(!q.every(isFinite))return;
+  linha([P(0,0,0),P(q[0],0,0),P(q[0],q[1],0),P(...q)],COR.suave,1.5,[5,4]);
+  seta(P(0,0,0),P(...q),COR.verde,3);ponto(P(...q),COR.texto,8);
+  texto(`t = ${s.toFixed(2)}    r(t) = (${q.map(v=>v.toFixed(2)).join(", ")})`,W/2,H-12,COR.texto,18);
+};
+cenas.graficos=()=>{
+  if(!pecas)return;
+  const s=instante(), larg=W/3;
+  ["x(t)","y(t)","z(t)"].forEach((n,i)=>{
+    const mi=Math.min(-1,pecas.mi[i]), ma=Math.max(1,pecas.ma[i]);
+    const M=(a,v)=>[larg*i+14+a/TF*(larg-28), H-14-(v-mi)/(ma-mi)*(H-44)];
+    const cor=ligado[i]?CORES[i]:COR.grade;
+    linha([M(0,0),M(TF,0)],COR.grade,1);linha(amostra(0,TF,200,a=>M(a,valor(i,a))),cor,3);
+    const v=valor(i,s);if(isFinite(v))ponto(M(s,v),cor,5);
+    texto(n+(ligado[i]?"":" = 0"),larg*i+larg/2,12,ligado[i]?CORES[i]:COR.suave,17);
+  });
+};
+lerPecas();
 
 /* ---------- laço de animação ---------- */
 function quadro(agora){
