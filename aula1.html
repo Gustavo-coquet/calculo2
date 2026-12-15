@@ -205,9 +205,9 @@ button:hover{border-color:var(--ciano)}
       <ul><li>$x=t$ (linear);</li><li>$y=t^2$ (parábola);</li><li>$z=t^3$ (cúbica).</li></ul>
       <div class="caixa"><b class="t">Domínio</b><p>Polinômios: domínio $\mathbb{R}$.</p></div>
       <p class="suave">Cada sombra é a curva sem uma ou duas componentes:</p>
-      <p class="frag"><b style="color:var(--ambar)">Sem $z$,</b> no chão: $y=x^2$, parábola.</p>
-      <p class="frag"><b style="color:var(--rosa)">Sem $y$,</b> na parede: $z=x^3$, cúbica.</p>
-      <p class="frag"><b style="color:#b693ff">Sem $y$ e $z$,</b> no eixo $x$: uma reta.</p>
+      <p class="frag"><b style="color:var(--ambar)">Sem $z$,</b> no plano $xy$: $y=x^2$, parábola.</p>
+      <p class="frag"><b style="color:var(--rosa)">Sem $y$,</b> no plano $xz$: $z=x^3$, cúbica.</p>
+      <p class="frag"><b style="color:#b693ff">Sem $y$ e $z$,</b> no eixo $x$: o ponto $(t,0,0)$.</p>
     </div>
     <div class="col"><canvas data-cena="cubica"></canvas></div>
   </div>
@@ -612,15 +612,19 @@ helice(t){
   linha([P(Math.cos(s),Math.sin(s),0),P(...f(s))],COR.ambar,2,[5,4]);ponto(P(...f(s)),COR.rosa);
 },
 cubica(t,p){
-  const P=camera(2.6,[0,0,0]), f=s=>[s,s*s,s*s*s/3], a=-1.8,b=1.8;
-  if(p>=1)linha(amostra(a,b,200,s=>P(s,s*s,-2.2)),COR.ambar,3,[7,5]);
-  if(p>=2)linha(amostra(a,b,200,s=>P(s,-1,s*s*s/3)),COR.rosa,3,[7,5]);
-  if(p>=3)linha([P(a,0,0),P(b,0,0)],'#b693ff',3,[7,5]);
+  const P=camera(2.6,[0,.9,0]), f=s=>[s,s*s,s*s*s/3], a=-1.8,b=1.8, ROXO="#b693ff";
+  const face=(pts,cor)=>{g.beginPath();pts.forEach((q,i)=>{const r=P(...q);i?g.lineTo(r[0],r[1]):g.moveTo(r[0],r[1]);});g.closePath();g.fillStyle=cor;g.fill();};
+  if(p>=1)face([[a,0,0],[b,0,0],[b,3.3,0],[a,3.3,0]],"rgba(255,194,71,0.10)");
+  if(p>=2)face([[a,0,-2],[b,0,-2],[b,0,2],[a,0,2]],"rgba(255,107,154,0.10)");
+  if(p>=1)linha(amostra(a,b,200,s=>P(s,s*s,0)),COR.ambar,3,[7,5]);
+  if(p>=2)linha(amostra(a,b,200,s=>P(s,0,s*s*s/3)),COR.rosa,3,[7,5]);
+  if(p>=3)linha([P(a,0,0),P(b,0,0)],ROXO,3,[7,5]);
   const s=trajeto(P,f,a,b,vai(t,7));
-  if(p>=1){linha([P(...f(s)),P(s,s*s,-2.2)],COR.ambar+"80",1);ponto(P(s,s*s,-2.2),COR.ambar,5);}
-  if(p>=2){linha([P(...f(s)),P(s,-1,s*s*s/3)],COR.rosa+"80",1);ponto(P(s,-1,s*s*s/3),COR.rosa,5);}
-  if(p>=3){linha([P(...f(s)),P(s,0,0)],'#b693ff80',1);ponto(P(s,0,0),'#b693ff',6);}
+  if(p>=1){linha([P(...f(s)),P(s,s*s,0)],COR.ambar+"80",1);ponto(P(s,s*s,0),COR.ambar,5);}
+  if(p>=2){linha([P(...f(s)),P(s,0,s*s*s/3)],COR.rosa+"80",1);ponto(P(s,0,s*s*s/3),COR.rosa,5);}
+  if(p>=3){linha([P(...f(s)),P(s,0,0)],ROXO+"80",1);ponto(P(s,0,0),ROXO,6);const q=P(b,0,0);texto("(t, 0, 0)",q[0]+8,q[1]-14,ROXO,16);}
   ponto(P(...f(s)),COR.ciano);
+  ponto(P(0,0,0),COR.texto,3);
   texto("eixo z em escala reduzida",W-8,H-12,COR.suave,15,"right");
 },
 intervalos(t,p){
