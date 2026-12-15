@@ -202,14 +202,13 @@ button:hover{border-color:var(--ciano)}
   <div class="duas">
     <div class="col">
       <p>$\vec r(t)=(t,\;t^2,\;t^3)$</p>
-      <ul><li>$x=t$ (linear);</li><li>$y=t^2$ (parábola);</li><li>$z=t^3$ (cúbica).</li></ul>
       <div class="caixa"><b class="t">Domínio</b><p>Polinômios: domínio $\mathbb{R}$.</p></div>
-      <p class="suave">Cada sombra é a curva sem uma das componentes:</p>
-      <p class="frag"><b style="color:var(--ambar)">Sem $z$,</b> no plano $xy$: $y=x^2$, parábola.</p>
-      <p class="frag"><b style="color:var(--rosa)">Sem $y$,</b> no plano $xz$: $z=x^3$, cúbica.</p>
-      <p class="frag"><b style="color:var(--verde)">Sem $x$,</b> no plano $yz$: $z^2=y^3$, cúspide.</p>
+      <p class="suave">Cada componente é uma função de $t$. Olhe o gráfico de cada uma:</p>
+      <p class="frag"><b style="color:var(--ciano)">$x(t)=t$:</b> uma reta (a bissetriz).</p>
+      <p class="frag"><b style="color:var(--ambar)">$y(t)=t^2$:</b> uma parábola.</p>
+      <p class="frag"><b style="color:var(--rosa)">$z(t)=t^3$:</b> uma cúbica.</p>
     </div>
-    <div class="col"><canvas data-cena="cubica"></canvas></div>
+    <div class="col" style="gap:6px"><canvas data-cena="cubica" style="flex:2"></canvas><canvas data-cena="cubicaGraficos"></canvas></div>
   </div>
 </section>
 
@@ -613,20 +612,21 @@ helice(t){
 },
 cubica(t,p){
   const P=camera(2.6,[0,.9,0]), f=s=>[s,s*s,s*s*s/3], a=-1.8,b=1.8;
-  const face=(pts,cor)=>{g.beginPath();pts.forEach((q,i)=>{const r=P(...q);i?g.lineTo(r[0],r[1]):g.moveTo(r[0],r[1]);});g.closePath();g.fillStyle=cor;g.fill();};
-  if(p>=1)face([[a,0,0],[b,0,0],[b,3.3,0],[a,3.3,0]],"rgba(255,194,71,0.10)");
-  if(p>=2)face([[a,0,-2],[b,0,-2],[b,0,2],[a,0,2]],"rgba(255,107,154,0.10)");
-  if(p>=3)face([[0,0,-2],[0,3.3,-2],[0,3.3,2],[0,0,2]],"rgba(94,230,160,0.10)");
-  if(p>=1)linha(amostra(a,b,200,s=>P(s,s*s,0)),COR.ambar,3,[7,5]);
-  if(p>=2)linha(amostra(a,b,200,s=>P(s,0,s*s*s/3)),COR.rosa,3,[7,5]);
-  if(p>=3)linha(amostra(a,b,200,s=>P(0,s*s,s*s*s/3)),COR.verde,3,[7,5]);
-  const s=trajeto(P,f,a,b,vai(t,7));
-  if(p>=1){linha([P(...f(s)),P(s,s*s,0)],COR.ambar+"80",1);ponto(P(s,s*s,0),COR.ambar,5);}
-  if(p>=2){linha([P(...f(s)),P(s,0,s*s*s/3)],COR.rosa+"80",1);ponto(P(s,0,s*s*s/3),COR.rosa,5);}
-  if(p>=3){linha([P(...f(s)),P(0,s*s,s*s*s/3)],COR.verde+"80",1);ponto(P(0,s*s,s*s*s/3),COR.verde,5);}
-  ponto(P(...f(s)),COR.ciano);
-  ponto(P(0,0,0),COR.texto,3);
+  const s=trajeto(P,f,a,b,vai(t,7),COR.verde), q=f(s);
+  [[0,[q[0],0,0],COR.ciano],[1,[0,q[1],0],COR.ambar],[2,[0,0,q[2]],COR.rosa]].forEach(([k,pe,cor])=>{
+    if(p<=k)return; linha([P(...q),P(...pe)],cor+"90",1.5,[5,4]);ponto(P(...pe),cor,6);});
+  ponto(P(...q),COR.texto,7);
   texto("eixo z em escala reduzida",W-8,H-12,COR.suave,15,"right");
+},
+cubicaGraficos(t,p){
+  const a=-1.8,b=1.8,s=a+(b-a)*vai(t,7),larg=W/3;
+  [["x(t) = t",u=>u,-1.8,1.8,COR.ciano],["y(t) = t²",u=>u*u,0,3.3,COR.ambar],["z(t) = t³",u=>u*u*u,-5.9,5.9,COR.rosa]].forEach(([n,fn,mi,ma,cor],i)=>{
+    if(p<=i)return;
+    const M=(u,v)=>[larg*i+14+(u-a)/(b-a)*(larg-28), H-14-(v-mi)/(ma-mi)*(H-44)];
+    linha([M(a,0),M(b,0)],COR.grade,1);texto("t",M(b,0)[0]+9,M(b,0)[1],COR.suave,16);
+    linha(amostra(a,b,200,u=>M(u,fn(u))),cor,3);ponto(M(s,fn(s)),cor,5);
+    texto(n,larg*i+larg/2,12,cor,17);
+  });
 },
 intervalos(t,p){
   const X=v=>210+(v+3)/8*(W-260), linhas=[["Dx = ℝ",-3,null,COR.ciano],["Dy = [0, +∞)",0,true,COR.ambar],["Dz = (−1, +∞)",-1,false,COR.rosa],["D = [0, +∞)",0,true,COR.verde]];
