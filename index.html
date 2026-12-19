@@ -18,20 +18,21 @@ h1{font-size:50px;line-height:1.1;margin:6px 0 8px;white-space:nowrap}
 .suave{color:var(--suave);font-size:18px;margin-top:6px}
 canvas{width:300px;height:140px}
 .legenda{display:flex;gap:22px;font-size:15px;color:var(--suave);margin:10px 0 12px}
-.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.card{background:var(--caixa);border:1px solid var(--borda);border-radius:14px;padding:13px 16px 10px;height:226px;display:flex;flex-direction:column;gap:8px}
+.grade{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.card:nth-child(-n+3){grid-column:span 2}.card:nth-child(n+4){grid-column:span 3}
+.card{background:var(--caixa);border:1px solid var(--borda);border-radius:14px;padding:13px 16px 12px;display:flex;flex-direction:column;gap:8px}
 .un{display:flex;gap:10px;align-items:flex-start;color:var(--texto);text-decoration:none;font-weight:600;font-size:18px;line-height:1.2;min-height:44px}
 .num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--ciano);color:#06101c;display:grid;place-items:center;font-weight:800;font-size:17px}
 .card:nth-child(4n+2) .num{background:var(--ambar)}.card:nth-child(4n+3) .num{background:var(--rosa)}.card:nth-child(4n) .num{background:var(--verde)}
 ul{list-style:none;display:flex;flex-direction:column;gap:7px}
-li a,li span.item{display:flex;gap:8px;font-size:15.5px;line-height:1.25;color:var(--texto);text-decoration:none;padding:3px 6px;margin:0 -6px;border-radius:7px}
+li a,li span.item{display:flex;gap:8px;font-size:16px;line-height:1.25;color:var(--texto);text-decoration:none;padding:3px 6px;margin:0 -6px;border-radius:7px}
 li a::before,li span.item::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--ciano)}
 li a:hover,.un:hover{background:#ffffff14}
 li a:hover{color:#fff}
 li.breve span.item{color:var(--suave);opacity:.6}
 li.breve span.item::before{background:none;border:2px solid var(--suave);width:9px;height:9px}
 .card.breve-tudo .un{color:var(--suave);cursor:default}.card.breve-tudo .un:hover{background:none}
-.n{color:var(--suave);font-variant-numeric:tabular-nums;flex:none}
+.n{color:var(--suave);font-variant-numeric:tabular-nums;flex:none;min-width:62px}
 #credito{position:absolute;left:56px;bottom:12px;font-size:15px;color:#7f8bb0}
 #total{position:absolute;right:56px;bottom:12px;font-size:15px;color:#7f8bb0}
 </style>
@@ -54,38 +55,25 @@ li.breve span.item::before{background:none;border:2px solid var(--suave);width:9
 <script>
 /* Para liberar uma aula nova, basta colocar o nome do arquivo no campo href do tópico. */
 const UNIDADES=[
- ["Funções vetoriais",[
-   ["1.1","Funções vetoriais e curvas espaciais","aula1.html"],
-   ["1.2","Derivadas e integrais de funções vetoriais",null],
-   ["1.3","Comprimento de arco de uma função vetorial",null]]],
- ["Aplicações das funções vetoriais",[
-   ["2.1","Vetor tangente, normal e binormal",null],
-   ["2.2","Curvatura",null],
-   ["2.3","Movimento no espaço: velocidade e aceleração",null]]],
- ["Funções de mais de uma variável",[
-   ["3.1","Domínio e imagem",null],
-   ["3.2","Limite",null],
-   ["3.3","Continuidade",null]]],
- ["Derivadas",[
-   ["4.1","Derivadas parciais",null],
-   ["4.2","Regra da cadeia",null],
-   ["4.3","Derivadas parciais de ordem superior",null]]],
- ["Derivada direcional, gradiente e plano tangente",[
-   ["5.1","Derivada direcional",null],
-   ["5.2","Vetor gradiente",null],
-   ["5.3","Plano tangente",null]]],
- ["Integração múltipla",[
-   ["6.1","Integral dupla",null],
-   ["6.2","Aplicações da integral dupla",null],
-   ["6.3","Integral tripla",null]]],
- ["Integrais de linha",[
-   ["7.1","Campos vetoriais",null],
-   ["7.2","Integrais de linha",null],
-   ["7.3","Teorema de Green",null]]],
- ["Integrais de superfície",[
-   ["8.1","Integrais de superfície",null],
-   ["8.2","Teorema da divergência de Gauss",null],
-   ["8.3","Teorema de Stokes",null]]]
+ ["Funções vetoriais e curvas",[
+   ["Aula 1","Funções vetoriais","aula1.html"],
+   ["Aula 2","Derivadas e integrais de funções vetoriais",null],
+   ["Aula 3","Vetores tangente, normal e binormal",null],
+   ["Aula 4","Comprimento de arco e curvatura",null]]],
+ ["Funções de várias variáveis",[
+   ["Aula 5","Funções com mais de uma variável",null],
+   ["Aula 6","Limite e continuidade de funções de várias variáveis",null]]],
+ ["Derivadas e otimização",[
+   ["Aula 7","Derivadas parciais",null],
+   ["Aula 8","Regra da cadeia e derivação implícita",null],
+   ["Aula 9","Derivadas direcionais e gradiente",null],
+   ["Aula 10","Máximos e mínimos de funções de várias variáveis",null]]],
+ ["Integrais múltiplas",[
+   ["Aula 11","Integrais duplas e aplicações",null],
+   ["Aula 12","Integrais triplas e aplicações",null]]],
+ ["Campos vetoriais e integrais de linha",[
+   ["Aula 13","Campos vetoriais",null],
+   ["Aula 14","Integrais de linha",null]]]
 ];
 const grade=document.getElementById("grade");let prontas=0,todas=0;
 UNIDADES.forEach(([nome,topicos],i)=>{
@@ -102,7 +90,7 @@ UNIDADES.forEach(([nome,topicos],i)=>{
   });
   card.appendChild(ul);grade.appendChild(card);
 });
-document.getElementById("total").textContent=prontas+" de "+todas+" tópicos disponíveis";
+document.getElementById("total").textContent=prontas+" de "+todas+" aulas disponíveis";
 
 /* escala o palco para a tela */
 const palco=document.getElementById("palco");
