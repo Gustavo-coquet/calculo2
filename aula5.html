@@ -576,7 +576,7 @@ function linha(pts,cor,larg=3,traco=[]){
   let solto=true,ant=null;
   for(const p of pts){
     if(!p||!isFinite(p[0])||!isFinite(p[1])){solto=true;continue;}
-    if(ant&&Math.hypot(p[0]-ant[0],p[1]-ant[1])>Math.max(W,H)*0.6)solto=true;
+    if(pts.length>2&&ant&&Math.hypot(p[0]-ant[0],p[1]-ant[1])>Math.max(W,H)*0.6)solto=true;
     solto?g.moveTo(p[0],p[1]):g.lineTo(p[0],p[1]); solto=false; ant=p;
   }
   g.stroke();g.setLineDash([]);
