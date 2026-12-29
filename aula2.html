@@ -661,19 +661,41 @@ cenas.secante=t=>{
 
 cenas.exPlana=t=>{
   const rr=a=>[Math.sqrt(a),3-a*a], dr=a=>[1/(2*Math.sqrt(a)),-2*a];
-  const k=Math.min((W-70)/1.5,(H-60)/3.3), M=([x,y])=>[36+x*k,H-30-y*k];
-  seta(M([-0.1,0]),M([1.45,0]),COR.grade,2);seta(M([0,-0.05]),M([0,3.25]),COR.grade,2);
-  texto("x",M([1.45,0])[0],M([1.45,0])[1]+14,COR.suave,15);texto("y",M([0,3.25])[0]+12,M([0,3.25])[1],COR.suave,15);
-  linha(amostra(0.01,1.75,200,a=>M(rr(a))),COR.ciano,3);
-  const s=0.25+1.35*(1-Math.abs(2*vai(t,10)-1)), p=rr(s), d=dr(s);
-  seta(M([0,0]),M(p),COR.grade+"",2);
-  seta(M(p),M(soma(p,esc(d,0.4))),COR.ambar+"88",2.5);ponto(M(p),COR.suave,5);
-  const p1=rr(1), d1=dr(1);
+  const XM=1.75,YT=3.5,YB=-0.85;
+  const k=Math.min((W-64)/XM,(H-46)/(YT-YB)), ox=32, oy=16+YT*k, M=([x,y])=>[ox+x*k,oy-y*k];
+  /* grade leve e marcas nos eixos (escala igual nos dois eixos) */
+  for(let x=1;x<=1;x++)linha([M([x,YB]),M([x,YT])],COR.grade+"55",1);
+  for(let y=-0;y<=3;y++)if(y)linha([M([0,y]),M([XM-0.1,y])],COR.grade+"55",1);
+  seta(M([-0.08,0]),M([XM-0.05,0]),COR.grade,2);seta(M([0,YB+0.05]),M([0,YT-0.05]),COR.grade,2);
+  texto("x",M([XM-0.05,0])[0]-6,M([XM-0.05,0])[1]+14,COR.suave,15);
+  texto("y",M([0,YT-0.05])[0]+12,M([0,YT-0.05])[1]+4,COR.suave,15);
+  [1,2,3].forEach(y=>texto(String(y),M([0,y])[0]-10,M([0,y])[1],COR.suave,13));
+  texto("1",M([1,0])[0],M([1,0])[1]+14,COR.suave,13);
+  /* curva: parte futura fraca, parte já percorrida forte */
+  const tmax=1.9, s=0.03+(tmax-0.03)*vai(t,10);
+  linha(amostra(0.0001,tmax,260,a=>M(rr(a))),COR.ciano+"44",3);
+  linha(amostra(0.0001,s,200,a=>M(rr(a))),COR.ciano,3.5);
+  /* pontos principais */
+  const pts=[[0,"t = 0",[3*0,3],"(0, 3)",[10,-12],"left"],
+             [1,"t = 1",[1,2],"(1, 2)",[12,-14],"left"],
+             [Math.sqrt(3),"t = √3",[Math.pow(3,0.25),0],"(1,32 ; 0)",[14,-36],"left"]];
+  pts.forEach(([tt,rot,q,lab,dd,al])=>{
+    const m=M(q);ponto(m,COR.rosa,6);
+    texto(lab,m[0]+dd[0],m[1]+dd[1],COR.texto,15,al);
+    texto(rot,m[0]+dd[0],m[1]+dd[1]+17,COR.suave,13,al);
+  });
+  /* ponto móvel com vetor posição e tangente (fantasmas) */
+  const ps=rr(s), ds=dr(s);
+  seta(M([0,0]),M(ps),COR.suave+"88",1.8);
+  seta(M(ps),M(soma(ps,esc(ds,0.3))),COR.ambar+"99",2.5);ponto(M(ps),COR.suave,5);
+  /* destaque: r(1) e r'(1) */
+  const p1=rr(1), d1=dr(1), q1=soma(p1,esc(d1,0.4));
   seta(M([0,0]),M(p1),COR.ciano,3.5);
-  seta(M(p1),M(soma(p1,esc(d1,0.4))),COR.ambar,3.5);ponto(M(p1),COR.texto,7);
-  texto("r(1)",M(esc(p1,0.5))[0]-8,M(esc(p1,0.5))[1]-8,COR.ciano,16,"right");
-  texto("r′(1)",M(soma(p1,esc(d1,0.4)))[0]+8,M(soma(p1,esc(d1,0.4)))[1]+6,COR.ambar,16,"left");
-  texto("vetor tangente (escala 0,4) e vetor posição fantasma ao variar t",W/2,H-8,COR.suave,13);
+  seta(M(p1),M(q1),COR.ambar,3.5);ponto(M(p1),COR.texto,7);
+  texto("r(1)",M(esc(p1,0.5))[0]-10,M(esc(p1,0.5))[1]+2,COR.ciano,16,"right");
+  texto("r′(1)",M(q1)[0]+8,M(q1)[1]+8,COR.ambar,16,"left");
+  texto("y = 3 − x⁴,  x ≥ 0",W/2,12,COR.ciano,16);
+  texto("ponto cinza: t variando",W/2,H-8,COR.suave,13);
 };
 
 cenas.retaTang=t=>{
