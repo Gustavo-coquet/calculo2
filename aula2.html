@@ -27,6 +27,11 @@ li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:10px;
 .col{display:flex;flex-direction:column;gap:16px;min-height:0}
 .caixa{background:var(--caixa);border:1px solid var(--borda);border-left:5px solid var(--ciano);border-radius:12px;padding:14px 22px;font-size:22px}
 .caixa.ambar{border-left-color:var(--ambar)}.caixa.rosa{border-left-color:var(--rosa)}.caixa.verde{border-left-color:var(--verde)}
+.lembrete{position:absolute;top:22px;right:34px;width:400px;background:#1a1530f2;border:1.5px solid var(--rosa);border-radius:12px;padding:8px 14px 9px;font-size:17px;line-height:1.35;z-index:3;cursor:pointer;box-shadow:0 6px 20px #0008}
+.lembrete b.l{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--rosa);margin-bottom:3px}
+.lembrete b.l::before{content:"💡 "}
+.lembrete.min{width:auto;padding:5px 12px}.lembrete.min>*:not(b.l){display:none}.lembrete.min b.l{margin:0}
+.lembrete .katex{font-size:1.05em}
 .caixa b.t{display:block;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin-bottom:6px}
 .suave{color:var(--suave);font-size:20px}
 canvas{display:block;width:100%;flex:1;min-height:0;cursor:grab;touch-action:none}
@@ -131,6 +136,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Vetor secante e tangente">
+  <aside class="lembrete"><b class="l">Lembrete · Geometria Analítica</b>O vetor de $P$ até $Q$ é $\overrightarrow{PQ}=Q-P$.</aside>
   <div class="secao">1 · Derivada de uma função vetorial</div><h2>Do vetor secante ao vetor tangente</h2>
   <div class="duas" style="grid-template-columns:1fr 1.15fr">
     <div class="col">
@@ -169,7 +175,8 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Exemplo 1: derivada e T">
-  <div class="secao">4 · Exemplos</div><h2>Exemplo 1: derivada e vetor tangente unitário</h2>
+  <aside class="lembrete"><b class="l">Lembrete · Geometria Analítica</b>$|\vec v|=\sqrt{v_1^2+v_2^2+v_3^2}$ o unitário é $\hat v=\vec v/|\vec v|$.</aside>
+  <div class="secao">4 · Exemplos</div><h2>Exemplo 1: derivada e vetor $\hat T$</h2>
   <div class="caixa"><b class="t">Enunciado</b>Seja $\vec r(t)=\big(1+t^2,\ t\,e^{-t},\ \sin3t\big)$. (a) Determine $\vec r\,'(t)$. (b) Determine o vetor tangente unitário em $t=0$.</div>
   <div class="duas">
     <div class="col"><div class="caixa ambar"><b class="t">(a) Derive cada componente</b>$\vec r\,'(t)=\big(2t,\ (1-t)e^{-t},\ 3\cos3t\big)$<p class="suave">Na 2.ª, regra do produto: $(t\,e^{-t})'=e^{-t}-t\,e^{-t}$.</p></div></div>
@@ -178,6 +185,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Exemplo 2: curva plana">
+  <aside class="lembrete"><b class="l">Lembrete · Álgebra</b>Para eliminar o parâmetro, isole $t$ em $x(t)$ e substitua em $y(t)$.</aside>
   <div class="secao">4 · Exemplos</div><h2>Exemplo 2: curva plana, $\vec r(1)$ e $\vec r\,'(1)$</h2>
   <div class="duas" style="grid-template-columns:1fr 1.1fr">
     <div class="col">
@@ -190,6 +198,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Exemplo 3: reta tangente">
+  <aside class="lembrete"><b class="l">Lembrete · Geometria Analítica</b>Reta: $P=P_0+s\,\vec v$, com $P_0$ um ponto, $\vec v$ a direção e $s\in\mathbb R$ o parâmetro.</aside>
   <div class="secao">4 · Exemplos</div><h2>Exemplo 3: reta tangente a uma hélice</h2>
   <div class="duas" style="grid-template-columns:1fr 1.1fr">
     <div class="col">
@@ -202,6 +211,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Propriedades da derivada">
+  <aside class="lembrete"><b class="l">Lembrete · Geometria Analítica</b>$\vec u\cdot\vec v=u_1v_1+u_2v_2+u_3v_3$ (número). $\vec u\times\vec v$ é um vetor perpendicular a $\vec u$ e a $\vec v$.</aside>
   <div class="secao">5 · Propriedades da derivada</div><h2>Regras de derivação</h2>
   <p class="suave" style="margin:0">Sejam $\vec u,\vec v$ funções vetoriais deriváveis, $c$ constante e $f$ função escalar derivável.</p>
   <table class="tab">
@@ -230,6 +240,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Exemplo 4: |r| constante">
+  <aside class="lembrete"><b class="l">Lembrete · Geometria Analítica</b>$\vec u\cdot\vec v=0\iff\vec u\perp\vec v$ e $\vec u\cdot\vec u=|\vec u|^2$.</aside>
   <div class="secao">5 · Propriedades da derivada</div><h2>Exemplo 4: se $|\vec r|$ é constante, $\vec r\perp\vec r\,'$</h2>
   <div class="duas" style="grid-template-columns:1fr 1.1fr">
     <div class="col">
@@ -243,6 +254,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Integral de função vetorial">
+  <aside class="lembrete"><b class="l">Lembrete · Cálculo I</b>TFC: $\displaystyle\int_a^b f\,dt=F(b)-F(a)$, com $F\,'=f$. Indefinida: $\int f\,dt=F+C$.</aside>
   <div class="secao">6 · Integral de uma função vetorial</div><h2>Integre cada componente</h2>
   <div class="duas">
     <div class="col">
@@ -258,7 +270,8 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Exemplo 5: integrais">
-  <div class="secao">6 · Integral de uma função vetorial</div><h2>Exemplo 5: integral indefinida e definida</h2>
+  <aside class="lembrete"><b class="l">Lembrete · Cálculo I</b>$\int e^{kt}dt=\dfrac{e^{kt}}{k}+C$ e $\int\sin t\,dt=-\cos t+C$.</aside>
+  <div class="secao">6 · Integral de uma função vetorial</div><h2>Exemplo 5: indefinida e definida</h2>
   <div class="caixa"><b class="t">Enunciado</b>Seja $\vec r(t)=\big(\sin t,\ 6t^2,\ e^{2t}\big)$. Calcule (a) $\displaystyle\int\vec r(t)\,dt$ e (b) $\displaystyle\int_0^1\vec r(t)\,dt$.</div>
   <div class="duas">
     <div class="col"><div class="caixa ambar"><b class="t">(a) Indefinida</b>$\displaystyle\int\vec r\,dt=\Big(-\cos t,\ 2t^3,\ \tfrac12e^{2t}\Big)+\vec C$</div></div>
@@ -267,6 +280,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Posição, velocidade e aceleração">
+  <aside class="lembrete"><b class="l">Lembrete · Física</b>Velocidade é a taxa de variação da posição. Aceleração é a taxa de variação da velocidade.</aside>
   <div class="secao">7 · Aplicações: posição, velocidade e aceleração</div><h2>Derivar sobe a escada, integrar desce</h2>
   <div class="duas">
     <div class="col">
@@ -287,6 +301,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Lançamento oblíquo">
+  <aside class="lembrete"><b class="l">Lembrete · Física</b>Só a gravidade age: $\vec a=(0,-g)$, com $g\approx10$ m/s². No ponto mais alto, $v_y=0$.</aside>
   <div class="secao">7 · Aplicações: posição, velocidade e aceleração</div><h2>Exemplo: lançamento oblíquo</h2>
   <div class="duas" style="grid-template-columns:1fr 1.2fr">
     <div class="col">
@@ -299,6 +314,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Movimento circular">
+  <aside class="lembrete"><b class="l">Lembrete · Trigonometria</b>$\sin^2\theta+\cos^2\theta=1$. $\omega$ é a velocidade angular, em rad/s.</aside>
   <div class="secao">7 · Aplicações: posição, velocidade e aceleração</div><h2>Movimento circular uniforme</h2>
   <div class="duas" style="grid-template-columns:1fr 1.1fr">
     <div class="col">
@@ -791,6 +807,8 @@ function quadro(agora){
 }
 mostrar((parseInt(location.hash.slice(1))||1)-1);
 requestAnimationFrame(quadro);
+
+document.querySelectorAll(".lembrete").forEach(l=>l.onclick=()=>l.classList.toggle("min"));
 </script>
 </body>
 </html>

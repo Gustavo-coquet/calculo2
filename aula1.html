@@ -27,6 +27,11 @@ li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:10px;
 .col{display:flex;flex-direction:column;gap:16px;min-height:0}
 .caixa{background:var(--caixa);border:1px solid var(--borda);border-left:5px solid var(--ciano);border-radius:12px;padding:14px 22px;font-size:22px}
 .caixa.ambar{border-left-color:var(--ambar)}.caixa.rosa{border-left-color:var(--rosa)}.caixa.verde{border-left-color:var(--verde)}
+.lembrete{position:absolute;top:22px;right:34px;width:400px;background:#1a1530f2;border:1.5px solid var(--rosa);border-radius:12px;padding:8px 14px 9px;font-size:17px;line-height:1.35;z-index:3;cursor:pointer;box-shadow:0 6px 20px #0008}
+.lembrete b.l{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--rosa);margin-bottom:3px}
+.lembrete b.l::before{content:"💡 "}
+.lembrete.min{width:auto;padding:5px 12px}.lembrete.min>*:not(b.l){display:none}.lembrete.min b.l{margin:0}
+.lembrete .katex{font-size:1.05em}
 .caixa b.t{display:block;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin-bottom:6px}
 .suave{color:var(--suave);font-size:20px}
 canvas{display:block;width:100%;flex:1;min-height:0;cursor:grab;touch-action:none}
@@ -127,6 +132,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Definição">
+  <aside class="lembrete"><b class="l">Lembrete · Geometria Analítica</b>$\vec v=(v_1,v_2,v_3)=v_1\hat\imath+v_2\hat\jmath+v_3\hat k$.</aside>
   <div class="secao">2 · Definição formal</div><h2>Função vetorial</h2>
   <div class="caixa"><b class="t">Definição</b><p>É uma função que associa a cada número real $t$ de um conjunto $D\subseteq\mathbb{R}$ um único vetor:</p>
   $$\vec r: D\subseteq\mathbb{R}\to\mathbb{R}^3,\qquad \vec r(t)=\big(x(t),\,y(t),\,z(t)\big)=x(t)\,\vec i+y(t)\,\vec j+z(t)\,\vec k$$</div>
@@ -221,6 +227,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Retas e circunferências">
+  <aside class="lembrete"><b class="l">Lembrete · Geometria Analítica</b>Circunferência de centro $(a,b)$ e raio $R$: $(x-a)^2+(y-b)^2=R^2$.</aside>
   <div class="secao">4 · Interpretação geométrica</div><h2>Duas curvas que você já conhece</h2>
   <div class="duas">
     <div class="col">
@@ -249,6 +256,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Exemplo 1: hélice">
+  <aside class="lembrete"><b class="l">Lembrete · Trigonometria</b>$\cos^2t+\sin^2t=1$: o ponto $(\cos t,\sin t)$ está sempre na circunferência de raio 1.</aside>
   <div class="secao">5 · Exemplos</div><h2>Exemplo 1: hélice circular</h2>
   <div class="duas">
     <div class="col">
@@ -359,6 +367,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Exemplos resolvidos 1 e 2">
+  <aside class="lembrete"><b class="l">Lembrete · Cálculo I</b>Se a função é contínua no ponto, basta substituir. Se der $0/0$, simplifique antes.</aside>
   <div class="secao">7 · Limite</div><h2>Exemplos resolvidos</h2>
   <div class="duas">
     <div class="col">
@@ -388,6 +397,7 @@ button:hover{border-color:var(--ciano)}
 </section>
 
 <section class="slide" data-nome="Continuidade">
+  <aside class="lembrete"><b class="l">Lembrete · Cálculo I</b>Polinômios, $\sin$, $\cos$ e $e^t$ são contínuas em $\mathbb R$. $\ln t$ só para $t>0$.</aside>
   <div class="secao">8 · Continuidade</div><h2>Sem saltos e sem buracos</h2>
   <div class="caixa"><b class="t">Definição</b>$$\vec r \text{ é contínua em } a \iff \lim_{t\to a}\vec r(t)=\vec r(a)$$</div>
   <p>Essa igualdade exige três coisas:</p>
@@ -544,6 +554,7 @@ function aplicar(){
   frags(slides[atual]).forEach((f,i)=>f.classList.toggle("visivel",i<passo));
   document.getElementById("num").textContent=(atual+1)+" / "+slides.length;
   document.getElementById("barra").style.width=(100*(atual+1)/slides.length)+"%";
+  if(window.aoMudarSlide)aoMudarSlide(slides[atual]);
 }
 function avancar(){
   if(passo<frags(slides[atual]).length){passo++;marcoPasso=relogio;aplicar();}
@@ -1144,6 +1155,8 @@ function quadro(agora){
 }
 mostrar((parseInt(location.hash.slice(1))||1)-1);
 requestAnimationFrame(quadro);
+
+document.querySelectorAll(".lembrete").forEach(l=>l.onclick=()=>l.classList.toggle("min"));
 </script>
 </body>
 </html>
