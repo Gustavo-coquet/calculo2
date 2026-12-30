@@ -47,7 +47,7 @@ li.breve span.item::before{background:none;border:2px solid var(--suave);width:9
     </div>
     <canvas id="heroi" aria-hidden="true"></canvas>
   </div>
-  <div class="legenda"><span style="color:var(--ciano)">●</span> aula disponível, clique para abrir <span>○ em preparação</span></div>
+  <div class="legenda"><span style="color:var(--ciano)">●</span> assunto disponível, clique para abrir <span>○ em preparação</span></div>
   <div class="grade" id="grade"></div>
   <div id="credito">Produzido por DSc Gustavo Coquet Braga</div>
   <div id="total"></div>
@@ -55,10 +55,10 @@ li.breve span.item::before{background:none;border:2px solid var(--suave);width:9
 <script>
 /* Para liberar uma aula nova, basta colocar o nome do arquivo no campo href do tópico. */
 const UNIDADES=[
- ["Conceito geral de estrutura",[["Aula 1","Conceito geral de estrutura","aula1.html"]]],
- ["Tensão e deformação axial",[["Aula 2","Introdução ao conceito de tensão",null],["Aula 3","Ensaio de tração e diagrama tensão-deformação",null],["Aula 4","Lei de Hooke e deformação axial",null],["Aula 5","Coeficiente de Poisson e deformações multiaxiais",null]]],
- ["Sistemas hiperestáticos",[["Aula 6","Sistemas estaticamente indeterminados: carga",null],["Aula 7","Sistemas indeterminados: temperatura, folga e materiais compostos",null]]],
- ["Flexão e cisalhamento em vigas",[["Aula 8","Propriedades geométricas de seções planas",null],["Aula 9","Flexão em vigas",null],["Aula 10","Flexão composta",null],["Aula 11","Cisalhamento em vigas",null]]]
+ ["Conceito geral de estrutura",[["Assunto 1","Conceito geral de estrutura","assunto1.html"]]],
+ ["Tensão e deformação",[["Assunto 2","Introdução ao conceito de tensão",null],["Assunto 3","Tensão e deformação: carregamento axial",null],["Assunto 4","O coeficiente de Poisson",null]]],
+ ["Sistemas hiperestáticos",[["Assunto 5","Sistemas estaticamente indeterminados",null]]],
+ ["Flexão e cisalhamento",[["Assunto 6","Propriedades geométricas de figuras planas",null],["Assunto 7","Flexão em vigas",null],["Assunto 8","Teoria do cisalhamento",null]]]
 ];
 const grade=document.getElementById("grade");let prontas=0,todas=0;
 UNIDADES.forEach(([nome,topicos],i)=>{
@@ -75,7 +75,7 @@ UNIDADES.forEach(([nome,topicos],i)=>{
   });
   card.appendChild(ul);grade.appendChild(card);
 });
-document.getElementById("total").textContent=prontas+" de "+todas+" aulas disponíveis";
+document.getElementById("total").textContent=prontas+" de "+todas+" assuntos disponíveis";
 
 /* escala o palco para a tela */
 const palco=document.getElementById("palco");

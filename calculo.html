@@ -47,7 +47,7 @@ li.breve span.item::before{background:none;border:2px solid var(--suave);width:9
     </div>
     <canvas id="heroi" aria-hidden="true"></canvas>
   </div>
-  <div class="legenda"><span style="color:var(--ciano)">●</span> aula disponível, clique para abrir <span>○ em preparação</span></div>
+  <div class="legenda"><span style="color:var(--ciano)">●</span> assunto disponível, clique para abrir <span>○ em preparação</span></div>
   <div class="grade" id="grade"></div>
   <div id="credito">Produzido por DSc Gustavo Coquet Braga</div>
   <div id="total"></div>
@@ -56,24 +56,24 @@ li.breve span.item::before{background:none;border:2px solid var(--suave);width:9
 /* Para liberar uma aula nova, basta colocar o nome do arquivo no campo href do tópico. */
 const UNIDADES=[
  ["Funções vetoriais e curvas",[
-   ["Aula 1","Funções vetoriais","aula1.html"],
-   ["Aula 2","Derivadas e integrais de funções vetoriais","aula2.html"],
-   ["Aula 3","Vetores tangente, normal e binormal","aula3.html"],
-   ["Aula 4","Comprimento de arco e curvatura","aula4.html"]]],
+   ["Assunto 1","Funções vetoriais","aula1.html"],
+   ["Assunto 2","Derivadas e integrais de funções vetoriais","aula2.html"],
+   ["Assunto 3","Vetores tangente, normal e binormal","aula3.html"],
+   ["Assunto 4","Comprimento de arco e curvatura","aula4.html"]]],
  ["Funções de várias variáveis",[
-   ["Aula 5","Funções com mais de uma variável","aula5.html"],
-   ["Aula 6","Limite e continuidade de funções de várias variáveis","aula6.html"]]],
+   ["Assunto 5","Funções com mais de uma variável","aula5.html"],
+   ["Assunto 6","Limite e continuidade de funções de várias variáveis","aula6.html"]]],
  ["Derivadas e otimização",[
-   ["Aula 7","Derivadas parciais","aula7.html"],
-   ["Aula 8","Regra da cadeia e derivação implícita","aula8.html"],
-   ["Aula 9","Derivadas direcionais e gradiente","aula9.html"],
-   ["Aula 10","Máximos e mínimos de funções de várias variáveis","aula10.html"]]],
+   ["Assunto 7","Derivadas parciais","aula7.html"],
+   ["Assunto 8","Regra da cadeia e derivação implícita","aula8.html"],
+   ["Assunto 9","Derivadas direcionais e gradiente","aula9.html"],
+   ["Assunto 10","Máximos e mínimos de funções de várias variáveis","aula10.html"]]],
  ["Integrais múltiplas",[
-   ["Aula 11","Integrais duplas e aplicações","aula11.html"],
-   ["Aula 12","Integrais triplas e aplicações","aula12.html"]]],
+   ["Assunto 11","Integrais duplas e aplicações","aula11.html"],
+   ["Assunto 12","Integrais triplas e aplicações","aula12.html"]]],
  ["Campos vetoriais e integrais de linha",[
-   ["Aula 13","Campos vetoriais","aula13.html"],
-   ["Aula 14","Integrais de linha","aula14.html"]]]
+   ["Assunto 13","Campos vetoriais","aula13.html"],
+   ["Assunto 14","Integrais de linha","aula14.html"]]]
 ];
 const grade=document.getElementById("grade");let prontas=0,todas=0;
 UNIDADES.forEach(([nome,topicos],i)=>{
@@ -90,7 +90,7 @@ UNIDADES.forEach(([nome,topicos],i)=>{
   });
   card.appendChild(ul);grade.appendChild(card);
 });
-document.getElementById("total").textContent=prontas+" de "+todas+" aulas disponíveis";
+document.getElementById("total").textContent=prontas+" de "+todas+" assuntos disponíveis";
 
 /* escala o palco para a tela */
 const palco=document.getElementById("palco");
